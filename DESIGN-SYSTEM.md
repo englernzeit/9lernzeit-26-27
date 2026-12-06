@@ -6,6 +6,11 @@ watercolor reference/style up front»). Эталон — референс гла
 (journey map). Отклонения от системы = визуальный дрейф между юнитами,
 чего допускать нельзя.
 
+> **Part A** (§1–13, this part) — the visual language.
+> **Part B** (§14–25, [below](#part-b--learning-system-unit-3-onward)) — the
+> learning system: levels, page skeleton, widget kit, progress, PDF. It applies
+> to every unit built from Unit 3 on.
+
 ---
 
 ## 1. Художественная концепция
@@ -247,3 +252,259 @@ watercolor reference/style up front»). Эталон — референс гла
 Все значения продублированы в [css/tokens.css](css/tokens.css) —
 это единственный источник токенов для вёрстки. Менять цвет/тень/шрифт =
 менять токен, не локальные значения в компонентах.
+
+---
+---
+
+# Part B — Learning system (Unit 3 onward)
+
+Agreed with the teacher on 2026-12-06. Part A decides how a page **looks**;
+Part B decides what a page **is**: who uses it, what it contains, how
+progress is counted and what the teacher receives. Every page built from
+Unit 3 on follows Part B. Units 1, 2 and 4 stay on the old builder until
+they are deliberately moved over (§24).
+
+When a rule here conflicts with an older note (spec-addendum, README,
+memory), **Part B wins**.
+
+## 14. The user and the goal
+
+- **User:** one student, alone, on an iPad, during Lernzeit. About
+  **45 minutes per competence**. No teacher beside them, so every task
+  must explain itself.
+- **Three goals, all required:**
+  1. The student can do the **class-test tasks** of this competence:
+     same formats, same kind of text.
+  2. The student **enjoys it and keeps going**.
+  3. The teacher **sees what the student did** (the PDF, §22).
+- **Quality judge:** the teacher's eye plus Claude's method knowledge.
+  The checklist in §25 is the shared definition of "done".
+
+## 15. Levels
+
+| id | Label (shown in the menu and PDF only) | Was |
+|---|---|---|
+| `start` | **Start** | LE |
+| `g` | **G-Kurs** | Step 2 |
+| `e` | **E-Kurs** | Step 3 |
+
+- **Chosen once.** On the first visit of a new-system unit, the student
+  picks their level in a full-screen picker. The device remembers it
+  (`explorer:level`).
+- **Quiet change.** A small icon in the page header opens the level menu.
+  The level name is **not** shown on the page itself, and levels have no
+  colours of their own: every level uses the unit accent (§2). A student
+  should never see a label on every page.
+- **One path per student.** A page shows only the student's level. The
+  other levels exist but stay hidden.
+- **Three separate pages, one topic.** Levels are **not** one task with
+  more or less help. Each level has its **own text, own questions, own
+  tasks, own wording**. G-Kurs instructions are written in plainer,
+  more understandable English than E-Kurs.
+- **Language support per level:**
+
+  | Level | Instructions | In the text |
+  |---|---|---|
+  | Start | English + German directly underneath (`introDe`) | German glosses on hard words |
+  | G-Kurs | short, plain English; German on tap | glosses on a few words |
+  | E-Kurs | English only | no glosses |
+
+- **Answers are stored per level** (`explorer:answers:<unit>:<section>:<level>`).
+  Switching level hides answers and never deletes them.
+
+## 16. The page skeleton
+
+Every competence page, on every level, has the same six slots in this order.
+Only the content and the widgets inside them change.
+
+| # | Slot | Time | Job |
+|---|---|---|---|
+| 1 | **Start** | ~3 min | where we are in the unit story (§19), what you will be able to do, the key words |
+| 2 | **Input** | ~8–10 min | the text / recording / rule the week is about |
+| 3 | **Practice** | ~15 min | three tasks, easier → harder, all self-checking |
+| 4 | **Test task** | ~10 min | exactly the class-test format of this competence |
+| 5 | **Your turn** | ~5 min | writing (or speaking with a written script) |
+| 6 | **Done** | ~2 min | open tasks, "Ich kann …" self-check, PDF |
+|   | *Challenge* | extra | optional, for students who finish early; not counted (§21) |
+
+Rules:
+
+- **One card = one job**, and every card fits an iPad screen, both 1024×768
+  and 768×1024. Only the Input text may scroll inside its card.
+- **No numbering inside cards** ("Task 1", "Step 2", "Move 3"). The slot
+  path (§20) carries the navigation.
+- **Short instructions.** One or two sentences. Hints go in placeholders or
+  behind a "Help" tap, not in paragraphs above the task.
+- **Size guide** (keeps the page inside 45 minutes):
+
+  | | Start | G-Kurs | E-Kurs |
+  |---|---|---|---|
+  | Input text | 150–200 words | 250–300 words | 350–450 words |
+  | Items per practice task | 4–5 | 5–6 | 6–8 |
+  | Items in the test task | 5 | 6–7 | 8 |
+
+## 17. Productive writing
+
+- Every competence has **exactly two writing tasks** (counted ones):
+  **Your turn** (slot 5), plus one more in Practice or the Test task (where
+  the test format is written, it is the test task).
+- **Minimum per writing task:** Start **20 words** · G-Kurs **50 words** ·
+  E-Kurs **70 words**. Words, not sentences: students forget full stops.
+- The writing widget shows a live word counter against the minimum.
+- **Support by level:** Start writes with sentence frames and a word box;
+  G-Kurs with sentence starters; E-Kurs freely.
+- A writing task is never "a couple of words". It asks for full sentences
+  about something the student has an opinion or experience about.
+
+## 18. The widget kit
+
+Pages are built only from these widgets. Each is designed once, fits the
+iPad, and behaves the same everywhere, so students learn the controls once.
+
+| Widget | Does | Typical slot |
+|---|---|---|
+| `text` | reading text with line numbers and optional glosses | Input |
+| `audio` | player with replay, optional transcript (Start) | Input |
+| `rule` | grammar / skill box with examples | Input |
+| `word-cards` | picture or word cards, tap to hear and see German | Start |
+| `choice` | one answer from 3 (Start) or 4 options | Practice, Test |
+| `true-false` | true/false, optionally "give the line" | Practice, Test |
+| `gaps` | fill gaps by typing or from a word box | Practice, Test |
+| `match` | pair items (incl. "which line says the same?") | Practice, Test |
+| `sort` | sort items into 2–3 groups | Practice |
+| `order` | put items in the right order | Practice |
+| `write` | writing frame: starters / word box / free, word counter | Practice, Your turn |
+| `speak` | script to prepare, model read aloud (TTS), say it | Your turn |
+| `self-check` | "Ich kann …" with four smileys | Done |
+
+**Widget contract** (every widget, no exceptions):
+
+- takes plain data; renders inside one card;
+- **shuffles options and orders randomly per learner** (`Math.random`), never
+  a fixed or pseudo-shuffle;
+- saves its state through the answers store and restores it on reload;
+- reports `{ done, score, firstScore, answers }` (§21);
+- has a PDF form: how its answers and result print (§22);
+- tap targets ≥ 44 px, keyboard-usable, `focus-visible` ring (§7);
+- motion only via `transform`/`opacity`, respects reduced motion (§11).
+
+**Adding a widget** is allowed when an interesting task needs it and no kit
+widget can do the job. It must meet the full contract and is added to this
+table.
+
+## 19. Keeping it interesting
+
+- **Variety inside the slots.** The Practice slot changes widget types from
+  competence to competence. Two consecutive competences in a unit never
+  use the same three practice widgets in the same order.
+- **One story per unit.** A story bible (`docs/units/<unit>/story.md`,
+  one page: characters, setting, what happens in each of the 8 weeks) is
+  written from the teacher's source worksheets and **approved by the
+  teacher before anything is built**. Every competence continues it; the
+  Start slot says where we are in the story.
+- **Visible progress** (§20).
+- **No points, badges or leaderboards.**
+
+## 20. Progress on the page
+
+- **Slot path:** a strip at the top of the page with the six slots; a slot
+  is ticked (ink tick, §10) when all its tasks are done.
+- **Open-tasks badge:** always visible in the page header, e.g.
+  **"3 open"** (Start adds "3 offen"). It disappears at 0.
+- **Done slot:** lists the open tasks **by name**. No jump links.
+- The PDF lists the same open tasks (§22). Badge, Done slot and PDF always
+  agree.
+
+## 21. When is a task done?
+
+- **Self-checking task:** done once it has been **checked at least once**,
+  right or wrong. Retrying is allowed. The store keeps the **first** score
+  (`firstScore`, honest picture for the teacher) and the latest one.
+- **Writing task:** done once it reaches its **word minimum** (§17).
+- **Self-check:** done once every "Ich kann" line has a smiley.
+- **Not counted:** Input and Start cards, the Challenge.
+- **Competence completeness** = done tasks ÷ counted tasks on the student's
+  level, in %. **"Erledigt" from 90 %.**
+
+## 22. The PDF
+
+One button in the Done slot (and the header) downloads it. It is built by
+the existing writer in [js/utils/pdf.js](js/utils/pdf.js) (no libraries).
+
+**Page 1 — the answers** (one page is the goal):
+
+- header: unit, competence, **name, level, date**, completeness %;
+- every counted task with the student's answers:
+  - the student's **own words highlighted in marker yellow**;
+  - self-checking tasks with **green ✓ / red ✗** per item and a score
+    such as **"4/5"** (first try);
+  - open tasks marked as open;
+- the "Ich kann" self-check.
+- If it does not fit: the type gets smaller down to a readable minimum
+  (9 pt). If it still does not fit, it continues on an extra page **before**
+  the plan. Nothing is ever cut off.
+
+**Last page — the Lernzeitplan** for the student's level:
+
+- the unit's plan as in the teacher's docx (Nr., Datum, contents,
+  Lernzeitaufgaben), filled in automatically from this iPad:
+  completeness % per competence and **"erledigt"** from 90 %;
+- competences never opened on this iPad stay empty.
+- The plan's content lives in the unit data (`plan`), one per level.
+
+## 23. Data and code layout
+
+- A unit opts in with `system: 2` in [js/data/units.js](js/data/units.js).
+- New-system code sits next to the old one and never changes it:
+  `js/kit/` (widgets, one file each), `js/views/lessonView.js` (skeleton,
+  slot path, badge, level menu), data in
+  `js/data/lessons/<unit>-<competence>.js`.
+- Data shape of a competence:
+
+  ```js
+  export default {
+    id, title, competence,            // e.g. "reading"
+    levels: {
+      start: { start, input, practice: [a, b, c], test, yourTurn, selfCheck, challenge? },
+      g:     { … same slots, own content … },
+      e:     { … },
+    },
+  };
+  ```
+
+- Visual: everything from Part A. New pieces (level picker, slot path,
+  open badge, word counter) use the existing tokens in
+  [css/tokens.css](css/tokens.css); no new colours.
+
+## 24. Rollout
+
+1. **Demo page** (hidden route `#/demo/reading`, not on the map). Reading,
+   all three levels, topic **"A school without phones for one week"**,
+   content invented. Test tasks:
+   - Start: true/false + choose from 3;
+   - G-Kurs: true/false with the line as proof + choose from 4;
+   - E-Kurs: as G-Kurs + "which line says the same?".
+2. The teacher judges the demo on the iPad; Part B is corrected from what
+   we learn.
+3. **Unit 3 "Looking forward"** is built in the new system: source
+   worksheets → story bible → approval → build, competence by competence.
+4. Units 1, 2 and 4 may move over later, one competence at a time.
+
+## 25. Page checklist (definition of done)
+
+A competence page is finished when **all** of these hold:
+
+- [ ] all three levels exist with their own text, tasks and wording (§15)
+- [ ] the six slots in order; Challenge optional (§16)
+- [ ] every card fits 1024×768 and 768×1024 (only the Input text scrolls)
+- [ ] no numbering inside cards; instructions of one or two sentences
+- [ ] Start: German under every instruction; G-Kurs: German on tap; E-Kurs: none
+- [ ] the test task matches the class-test format of this competence
+- [ ] two writing tasks with 20 / 50 / 70-word minimums (§17)
+- [ ] practice widgets differ from the previous competence (§19)
+- [ ] the page continues the unit story (§19)
+- [ ] options shuffled per learner; answers survive a reload and a level switch
+- [ ] badge, Done slot and PDF show the same open tasks
+- [ ] PDF: page 1 readable and complete, plan page filled, 90 % rule
+- [ ] 0 console errors; reduced motion respected; tap targets ≥ 44 px
+- [ ] a teacher look on the iPad: calm, clear, nothing to explain
