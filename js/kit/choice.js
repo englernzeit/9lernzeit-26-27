@@ -10,7 +10,8 @@ import { el, shuffled, checkRow, showScore, mark } from "./util.js";
 
 export function createChoice(task, ctx) {
   const state = ctx.state ?? { picked: {}, checked: false };
-  const wrap = el("div.kit-choice");
+  // Questions sit side by side (up to four), each with its options below
+  const wrap = el("div.kit-choice", { style: `--cols:${Math.min(4, task.items.length)}` });
   const rows = [];
 
   task.items.forEach((item, i) => {

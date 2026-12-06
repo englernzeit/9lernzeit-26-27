@@ -21,7 +21,7 @@ export function createTrueFalse(task, ctx) {
       b.addEventListener("click", () => {
         state.tf[i] = val;
         pick.querySelectorAll(".kit-stamp").forEach((s) => s.setAttribute("aria-pressed", String(s === b)));
-        mark(row, null);
+        unmark(row);
         push();
       });
       pick.append(b);
@@ -30,15 +30,15 @@ export function createTrueFalse(task, ctx) {
     if (task.withLine) {
       const input = el("input.kit-tf__line", {
         type: "text", inputmode: "numeric", maxlength: "3", value: state.line[i] ?? "",
-        "aria-label": "line", placeholder: "line",
+        "aria-label": "line",
       });
       input.addEventListener("input", () => {
         state.line[i] = input.value.replace(/\D/g, "");
         input.value = state.line[i];
-        mark(row, null);
+        unmark(row);
         push();
       });
-      row.append(el("label.kit-tf__linewrap", {}, el("span", { text: "l." }), input));
+      row.append(el("label.kit-tf__linewrap", {}, el("span", { text: "line" }), input));
     }
     rows.push(row);
     wrap.append(row);
@@ -49,8 +49,19 @@ export function createTrueFalse(task, ctx) {
     if (state.tf[i] !== it.answer) return false;
     return !task.withLine || (it.lines ?? []).includes(Number(state.line[i]));
   };
+  // Only the part that is wrong turns red: the true/false choice or the line
+  const tfOk = (i) => state.tf[i] === task.items[i].answer;
+  const lineOk = (i) => !task.withLine || (task.items[i].lines ?? []).includes(Number(state.line[i]));
+  const unmark = (row) => {
+    mark(row, null);
+    row.classList.remove("is-tf-wrong", "is-line-wrong");
+  };
   const evaluate = () => {
-    rows.forEach((row, i) => mark(row, okAt(i)));
+    rows.forEach((row, i) => {
+      mark(row, okAt(i));
+      row.classList.toggle("is-tf-wrong", !tfOk(i));
+      row.classList.toggle("is-line-wrong", !lineOk(i));
+    });
     return { score: task.items.filter((_, i) => okAt(i)).length, total: task.items.length };
   };
   const { row: check, msg } = checkRow(() => {

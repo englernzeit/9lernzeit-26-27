@@ -9,16 +9,22 @@
  * [word|German] marks a tappable gloss.
  */
 
-const PAPER = { masthead: "The Hillside Voice", date: "School newspaper · March" };
+// Stand-in watercolour for the Warm-up scene (the real one: Jonas on the
+// school steps, see DESIGN-SYSTEM.md §26). One picture for all levels.
+const SCENE = "assets/images/sticker-unit2-community.webp";
+
+const PAPER = { masthead: "The Hillside Voice", date: "School newspaper, March" };
 
 /* ======================= START ======================= */
 
 const START = {
   warmup: {
-    title: "Hi, I'm Jonas!",
+    title: "Hi, I'm Jonas",
     picture: "Jonas with the school newspaper",
+    image: SCENE,
     note: "I write for our school newspaper. Last month our school had no phones for a whole week. Read my article!",
     noteDe: "Ich schreibe für unsere Schülerzeitung. Letzten Monat hatte unsere Schule eine ganze Woche lang keine Handys. Lies meinen Artikel!",
+    goalTitle: "Today you find the facts in Jonas's article",
     goal: "You can read a short newspaper article and find the important information.",
     goalDe: "Du kannst einen kurzen Zeitungsartikel lesen und die wichtigen Informationen finden.",
     wordsIntro: "Tap a word. You hear it and see it in German.",
@@ -146,11 +152,13 @@ const START = {
 
 const G = {
   warmup: {
-    title: "Hi, I'm Jonas!",
+    title: "Hi, I'm Jonas",
     picture: "Jonas with the school newspaper",
+    image: SCENE,
     note: "I write for our school newspaper. Our school tried a week without phones. Was it a good idea? Read my article and decide.",
     noteDe: "Ich schreibe für unsere Schülerzeitung. Unsere Schule hat eine Woche ohne Handys ausprobiert. War das eine gute Idee? Lies meinen Artikel und entscheide.",
-    goal: "You can find the important information in a newspaper article and show the line that proves it.",
+    goalTitle: "Today you find the facts – and the line that proves them",
+    goal: "You read Jonas's article about the phone-free week and show the line for each answer.",
     goalDe: "Du kannst die wichtigen Informationen in einem Zeitungsartikel finden und die Zeile zeigen, die es beweist.",
     wordsIntro: "Tap a word to hear it and see it in German.",
     words: [
@@ -238,7 +246,7 @@ const G = {
   ],
   test: [
     {
-      id: "t-tf", type: "true-false", withLine: true, title: "True or false? Give the line.",
+      id: "t-tf", type: "true-false", withLine: true, title: "True or false? Give the line",
       intro: "Decide true or false. Then write the line that proves it.",
       introDe: "Entscheide: true oder false. Schreib dann die Zeile auf, die es beweist.",
       items: [
@@ -284,9 +292,11 @@ const G = {
 
 const E = {
   warmup: {
-    title: "Hi, I'm Jonas!",
+    title: "Hi, I'm Jonas",
     picture: "Jonas with the school newspaper",
+    image: SCENE,
     note: "I wrote this article for our school paper. Some people loved our phone-free week, some hated it. Where do you stand?",
+    goalTitle: "Today you find the details – and the line that proves them",
     goal: "You can read a longer newspaper article, find details and prove them with the right line.",
     wordsIntro: "Tap a word to hear it and see what it means.",
     words: [
@@ -392,7 +402,7 @@ const E = {
   ],
   test: [
     {
-      id: "t-tf", type: "true-false", withLine: true, title: "True or false? Give the line.",
+      id: "t-tf", type: "true-false", withLine: true, title: "True or false? Give the line",
       intro: "Decide true or false, then give the line that proves it.",
       items: [
         { s: "The council asked 120 pupils about their screen time.", answer: false, lines: [1, 2] },
@@ -445,7 +455,9 @@ export default {
   unit: "demo",
   id: "reading",
   competence: "Reading",
-  title: "No Phones Week",
+  title: "No phones week",
+  // Arc text of the postmark that lands on a finished task (§26)
+  stamp: "HILLSIDE · NO PHONES WEEK",
   labels: { input: "Read" },
   levels: { start: START, g: G, e: E },
   // The Lernzeitplan for the PDF's last page (§22). Only Reading exists in the demo.

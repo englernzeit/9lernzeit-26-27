@@ -56,7 +56,7 @@ export function createWrite(task, ctx) {
     const min = task.min ?? 0;
     fill.style.transform = `scaleX(${min ? Math.min(1, n / min) : 1})`;
     const reached = n >= min;
-    label.textContent = min ? (reached ? `${n} words — enough!` : `${n} / ${min} words`) : `${n} words`;
+    label.textContent = min && !reached ? `${n} of ${min} words` : `${n} words`;
     counter.classList.toggle("is-reached", reached);
     return n;
   }
