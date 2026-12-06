@@ -327,6 +327,11 @@ Only the content and the widgets inside them change.
 | 6 | **Done** | ~2 min | open tasks, "Ich kann …" self-check, PDF |
 |   | *Challenge* | extra | optional, for students who finish early; not counted (§21) |
 
+Students see the slots as **Warm-up · Read · Practise · Test · Write · Done**
+("Read" changes with the competence, e.g. "Listen"; set by `labels` in the
+lesson data). The first slot is not called "Start", so it never clashes with
+the Start level.
+
 Rules:
 
 - **One card = one job**, and every card fits an iPad screen, both 1024×768
@@ -454,11 +459,19 @@ the existing writer in [js/utils/pdf.js](js/utils/pdf.js) (no libraries).
 
 ## 23. Data and code layout
 
-- A unit opts in with `system: 2` in [js/data/units.js](js/data/units.js).
+- A unit opts in with `system: 2` in [js/data/units.js](js/data/units.js)
+  (from Unit 3; the demo runs on its own route `#/demo/<competence>`).
 - New-system code sits next to the old one and never changes it:
-  `js/kit/` (widgets, one file each), `js/views/lessonView.js` (skeleton,
-  slot path, badge, level menu), data in
-  `js/data/lessons/<unit>-<competence>.js`.
+  [js/kit/](js/kit/) (widgets, one file each, registry in `index.js`),
+  [js/views/lessonView.js](js/views/lessonView.js) (skeleton, slot path,
+  badge, level menu, PDF data), [js/state/lessonStore.js](js/state/lessonStore.js)
+  (level + saved tasks), data in `js/data/lessons/<unit>-<competence>.js`
+  (registered in `js/data/lessons/index.js`), styles in
+  [css/views/lesson.css](css/views/lesson.css) and
+  [css/components/kit.css](css/components/kit.css).
+- Built so far: `text`, `words`, `choice`, `true-false`, `gaps`, `match`,
+  `sort`, `order`, `write`, `self-check`. `audio`, `rule` and `speak` are
+  built with the first page that needs them.
 - Data shape of a competence:
 
   ```js

@@ -164,6 +164,230 @@ export function buildAnswerSheetPdf(doc) {
   return assemblePdf(pages.map((p) => p.join("\n")), images);
 }
 
+/* ================= new-system lesson PDF (DESIGN-SYSTEM.md §22) ================= */
+
+const GREEN = "0.16 0.5 0.24";
+const RED = "0.78 0.1 0.08";
+const GREY = "0.42 0.42 0.42";
+
+/** Characters of Helvetica at `size` that fit in `width` points (average glyph ≈ 0.5 em). */
+const fitChars = (width, size) => Math.floor(width / (size * 0.49));
+
+/**
+ * Page 1: the answers (type shrinks from 10.5 down to 9 pt to fit one page;
+ * below that it flows on). Last page: the Lernzeitplan, filled in.
+ *
+ * @param {{
+ *   title: string, name: string, level: string, date: string, percent: number,
+ *   open: string[],
+ *   tasks: Array<{heading: string, write: boolean, min?: number, words: number, done: boolean,
+ *     score: number|null, firstScore: number|null, total: number|null,
+ *     items: Array<{label: string, answer: string, ok?: boolean, own?: boolean}>}>,
+ *   selfCheck: Array<{label: string, answer: string}>,
+ *   plan: { title: string, level: string, rows: Array<{competence: string, dates: string, task: string, percent: number|null}> },
+ * }} doc
+ * @returns {Blob}
+ */
+export function buildLessonPdf(doc) {
+  let pages;
+  for (const size of [10.5, 10, 9.5, 9]) {
+    pages = layoutAnswers(doc, size);
+    if (pages.length === 1) break;
+  }
+  pages.push(layoutPlan(doc));
+  if (pages.length > 2) {
+    pages.forEach((p, i) => p.push(`BT /F1 8 Tf ${PAGE_W - MARGIN - 50} ${BOTTOM - 26} Td (${escapeText(`Page ${i + 1} of ${pages.length}`)}) Tj ET`));
+  }
+  return assemblePdf(pages.map((p) => p.join("\n")));
+}
+
+/** Drawing helpers bound to one page's operator list. */
+function pen(ops) {
+  const text = (x, y, font, size, str, color) => {
+    if (color) ops.push(`${color} rg`);
+    ops.push(`BT /${font} ${size} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${escapeText(str)}) Tj ET`);
+    if (color) ops.push("0 0 0 rg");
+  };
+  const rule = (x1, y, x2, width = 0.5) => ops.push(`${width} w ${x1} ${y.toFixed(1)} m ${x2} ${y.toFixed(1)} l S`);
+  const box = (x, y, w, h, rgb) => ops.push(`${rgb} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f 0 0 0 rg`);
+  const frame = (x, y, w, h) => ops.push(`0.6 w ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
+  // An ink tick / cross about `s` points high, its baseline at y
+  const tick = (x, y, s = 8) =>
+    ops.push(`${GREEN} RG 1.4 w 1 J ${x} ${(y + s * 0.45).toFixed(1)} m ${(x + s * 0.35).toFixed(1)} ${y.toFixed(1)} l ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} l S 0 0 0 RG 0 J`);
+  const cross = (x, y, s = 7) =>
+    ops.push(`${RED} RG 1.3 w 1 J ${x} ${y.toFixed(1)} m ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} l S ${x} ${(y + s).toFixed(1)} m ${(x + s).toFixed(1)} ${y.toFixed(1)} l S 0 0 0 RG 0 J`);
+  return { text, rule, box, frame, tick, cross };
+}
+
+function layoutAnswers(doc, size) {
+  const pages = [[]];
+  let p = pen(pages[0]);
+  let y = TOP;
+  const lh = size * 1.26;
+  const W = PAGE_W - 2 * MARGIN;
+  const HL = "1 0.92 0.55";
+
+  const ensure = (need) => {
+    if (y - need >= BOTTOM) return;
+    const ops = [];
+    pages.push(ops);
+    p = pen(ops);
+    y = PAGE_H - 44;
+    p.text(MARGIN, y, "F1", 9, `${doc.title} · ${doc.name}`);
+    y -= 6;
+    p.rule(MARGIN, y, PAGE_W - MARGIN);
+    y -= 18;
+  };
+
+  // Header: title, who / level / date, how much is done, what is open
+  p.text(MARGIN, y, "F2", size + 6, doc.title);
+  y -= size + 10;
+  p.text(MARGIN, y, "F1", size + 0.5, `Name: ${doc.name}`);
+  p.text(MARGIN + 210, y, "F1", size + 0.5, `Level: ${doc.level}`);
+  p.text(PAGE_W - MARGIN - 110, y, "F1", size + 0.5, `Date: ${doc.date}`);
+  y -= lh + 4;
+  const barW = 120;
+  p.text(MARGIN, y, "F2", size, `Done: ${doc.percent} %`);
+  p.box(MARGIN + 80, y - 1, barW, size - 2, "0.9 0.9 0.9");
+  p.box(MARGIN + 80, y - 1, (barW * doc.percent) / 100, size - 2, doc.percent >= 90 ? GREEN : "0.85 0.65 0.2");
+  if (doc.percent >= 90) p.text(MARGIN + 90 + barW, y, "F2", size, "erledigt", GREEN);
+  y -= lh;
+  if (doc.open.length) {
+    for (const l of wrap(`Still open: ${doc.open.join(" · ")}`, fitChars(W, size))) {
+      p.text(MARGIN, y, "F2", size, l, RED);
+      y -= lh;
+    }
+  }
+  y += lh - 6;
+  p.rule(MARGIN, y, PAGE_W - MARGIN, 0.8);
+  y -= lh + 4;
+
+  for (const task of doc.tasks) {
+    ensure(lh * 3);
+    p.text(MARGIN, y, "F2", size + 1, task.heading);
+    // the result, right-aligned
+    let res;
+    let color;
+    if (task.write) {
+      res = `${task.words} words (min. ${task.min})`;
+      color = task.done ? GREEN : RED;
+    } else if (task.score == null) {
+      res = "not checked";
+      color = RED;
+    } else {
+      const first = task.firstScore ?? task.score;
+      res = `${first} / ${task.total}${first !== task.score ? `  (now ${task.score} / ${task.total})` : ""}`;
+      color = first === task.total ? GREEN : "0 0 0";
+    }
+    p.text(PAGE_W - MARGIN - res.length * (size * 0.5), y, "F2", size, res, color);
+    y -= lh + 2;
+
+    if (!task.items.length) {
+      p.text(MARGIN + 14, y, "F2", size - 0.5, task.write ? "— not written —" : "— not done —", RED);
+      y -= lh + 2;
+    }
+    for (const item of task.items) {
+      const answer = (item.answer ?? "").trim();
+      if (item.own) {
+        if (!answer) {
+          p.text(MARGIN + 14, y, "F2", size - 0.5, "— not written —", RED);
+          y -= lh + 2;
+          continue;
+        }
+        // The learner's own words on a yellow marker band
+        let lines = wrap(answer, fitChars(W - 22, size));
+        while (lines.length) {
+          ensure(lh);
+          let fit = 0;
+          while (fit < lines.length && y - fit * lh >= BOTTOM) fit += 1;
+          const top = y;
+          const last = top - (fit - 1) * lh;
+          p.box(MARGIN + 8, last - size * 0.35, W - 8, top + size * 0.95 - (last - size * 0.35), HL);
+          for (let i = 0; i < fit; i++) p.text(MARGIN + 14, top - i * lh, "F1", size, lines[i]);
+          y = top - fit * lh;
+          lines = lines.slice(fit);
+        }
+        y -= 4;
+        continue;
+      }
+      const line = item.label ? `${item.label} — ${answer || "…"}` : answer || "…";
+      const lines = wrap(line, fitChars(W - 16, size));
+      ensure(lines.length * lh);
+      if (item.ok === true) p.tick(MARGIN, y - 1, size * 0.8);
+      if (item.ok === false) p.cross(MARGIN + 1, y - 0.5, size * 0.65);
+      lines.forEach((l, i) => p.text(MARGIN + 16, y - i * lh, "F1", size, l, answer ? null : GREY));
+      y -= lines.length * lh;
+    }
+    y -= 4;
+  }
+
+  ensure(lh * (doc.selfCheck.length + 2));
+  p.text(MARGIN, y, "F2", size + 1, "Self-check");
+  y -= lh + 2;
+  for (const s of doc.selfCheck) {
+    const lines = wrap(`${s.label} — ${s.answer || "…"}`, fitChars(W - 16, size));
+    ensure(lines.length * lh);
+    lines.forEach((l, i) => p.text(MARGIN + 16, y - i * lh, "F1", size, l));
+    y -= lines.length * lh;
+  }
+  return pages;
+}
+
+function layoutPlan(doc) {
+  const ops = [];
+  const p = pen(ops);
+  const plan = doc.plan;
+  let y = TOP;
+  p.text(MARGIN, y, "F2", 18, "LERNZEITPLAN");
+  y -= 20;
+  p.text(MARGIN, y, "F1", 11, `${plan.title} · Klasse 9 · ${plan.level}`);
+  y -= 15;
+  p.text(MARGIN, y, "F1", 11, `Name: ${doc.name}`);
+  p.text(PAGE_W - MARGIN - 110, y, "F1", 11, `Stand: ${doc.date}`);
+  y -= 22;
+
+  const cols = [
+    { head: "Nr.", w: 26 },
+    { head: "Datum", w: 86 },
+    { head: "Kompetenz", w: 70 },
+    { head: "Lernzeitaufgabe", w: 218 },
+    { head: "%", w: 40 },
+    { head: "Erledigt", w: 55 },
+  ];
+  const size = 9.5;
+  const lh = 12;
+  const xs = [];
+  cols.reduce((x, c) => (xs.push(x), x + c.w), MARGIN);
+
+  const row = (cells, { bold = false, fill = null } = {}) => {
+    const wrapped = cells.map((c, i) => (c.tick ? [""] : wrap(String(c.text ?? ""), fitChars(cols[i].w - 8, size))));
+    const h = Math.max(...wrapped.map((w) => w.length)) * lh + 10;
+    if (fill) p.box(MARGIN, y - h, PAGE_W - 2 * MARGIN, h, fill);
+    cells.forEach((c, i) => {
+      p.frame(xs[i], y - h, cols[i].w, h);
+      if (c.tick) p.tick(xs[i] + cols[i].w / 2 - 6, y - h / 2 - 5, 12);
+      wrapped[i].forEach((l, k) => p.text(xs[i] + 4, y - 14 - k * lh, bold ? "F2" : "F1", size, l, c.color));
+    });
+    y -= h;
+  };
+
+  row(cols.map((c) => ({ text: c.head })), { bold: true, fill: "0.93 0.93 0.93" });
+  plan.rows.forEach((r, i) => {
+    const pct = r.percent;
+    row([
+      { text: i + 1 },
+      { text: r.dates },
+      { text: r.competence },
+      { text: r.task || "—" },
+      { text: pct == null ? "" : `${pct} %`, color: pct == null ? null : pct >= 90 ? GREEN : "0 0 0" },
+      { tick: pct != null && pct >= 90 },
+    ]);
+  });
+  y -= 14;
+  p.text(MARGIN, y, "F1", 8.5, "Automatisch ausgefüllt aus den Antworten auf diesem iPad. Erledigt ab 90 %.", GREY);
+  return ops;
+}
+
 /** Decode a `data:image/jpeg;base64,…` URL to a binary (latin1) string,
  *  one character per byte, ready to embed as a PDF stream. */
 function dataUrlToBinary(dataUrl) {
