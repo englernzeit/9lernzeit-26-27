@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction C · Cut paper</title>
+<style>
+@font-face { font-family: "Shrikhand"; src: url("fonts/shrikhand-400.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-hyperlegible-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-hyperlegible-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --cobalt: #2340a8;
+  --marigold: #f5b62e;
+  --leaf: #2f8a5b;
+  --blush: #f4a9bb;
+  --sheet: #fbfbf8;
+  --ink: #1b2340;
+  --mist: #e3e8f6;
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .3 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Atkinson", system-ui, sans-serif; color: var(--ink); overflow: hidden;
+  background: var(--fibre), var(--grain), var(--cobalt);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.display { font-family: "Shrikhand", serif; font-weight: 400; }
+
+/* a piece of torn paper: the colour sits on a pseudo-element that gets the torn edge */
+.torn { position: relative; isolation: isolate; }
+.torn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--grain), var(--c, var(--sheet));
+  filter: url(#tear1) drop-shadow(0 3px 3px rgba(10,20,60,.28));
+}
+.torn.t2::before { filter: url(#tear2) drop-shadow(0 3px 3px rgba(10,20,60,.28)); }
+.torn.t3::before { filter: url(#tear3) drop-shadow(0 3px 3px rgba(10,20,60,.28)); }
+
+/* background collage layers */
+.layer { position: absolute; pointer-events: none; }
+.layer::before { content: ""; position: absolute; inset: 0; background: var(--grain), var(--c); filter: url(#tear3); }
+.layer--sun { --c: var(--marigold); width: 380px; height: 300px; left: -120px; top: -150px; transform: rotate(-12deg); }
+.layer--sun::before { border-radius: 50%; }
+.layer--leaf { --c: var(--leaf); width: 560px; height: 120px; right: -90px; bottom: -40px; transform: rotate(-6deg); }
+
+/* ---------- top ---------- */
+.top { position: relative; height: 92px; display: flex; align-items: center; gap: 16px; padding: 0 30px; color: #fff; }
+.map { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 17px; padding: 10px 6px; min-height: 44px; }
+.map svg { width: 22px; height: 22px; }
+.title { margin: 0 0 0 26px; font-size: 30px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.18); white-space: nowrap; }
+.slots { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.slots li { --c: rgba(255,255,255,.16); padding: 8px 12px; font-weight: 700; font-size: 15px; color: rgba(255,255,255,.85); white-space: nowrap; }
+.slots li::before { filter: url(#tear2) !important; }
+.slots li.is-done { --c: var(--sheet); color: var(--cobalt); }
+.slots li.is-done::after { content: " ✓"; }
+.slots li.is-now { --c: var(--marigold); color: var(--ink); transform: rotate(-3deg) translateY(-2px); }
+.open { --c: var(--blush); flex-shrink: 0; width: 58px; height: 58px; display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 13px; line-height: 1; transform: rotate(8deg); }
+.open::before { border-radius: 50%; }
+.open b { display: block; font-family: "Shrikhand"; font-weight: 400; font-size: 22px; }
+.pdf { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: grid; place-items: center; }
+.pdf svg { width: 24px; height: 24px; }
+
+/* ---------- the sheet ---------- */
+.sheet {
+  position: absolute; left: 26px; right: 26px; top: 100px; bottom: 26px;
+  transform: rotate(-.4deg);
+}
+.sheet::before { filter: url(#tear1) drop-shadow(0 14px 18px rgba(5,15,60,.45)) !important; }
+.screen { position: absolute; inset: 0; padding: 34px 44px 28px; }
+[hidden] { display: none !important; }
+
+/* warm-up */
+.warm { display: grid; grid-template-columns: 43% 1fr; gap: 42px; }
+.pic { --c: var(--blush); margin: 6px 0 0; padding: 14px; transform: rotate(2.2deg); align-self: start; }
+.pic img { display: block; width: 100%; aspect-ratio: 4 / 4.3; object-fit: cover; object-position: 50% 30%; clip-path: polygon(1% 2%, 99% 0, 100% 97%, 0 100%); }
+.note { --c: var(--marigold); position: absolute; left: 58px; top: 392px; width: 330px; padding: 18px 22px 20px; transform: rotate(-2.5deg); font-size: 17px; line-height: 1.42; }
+.note b { display: block; font-family: "Shrikhand"; font-weight: 400; font-size: 23px; margin-bottom: 4px; color: var(--ink); }
+.goal-h { font-size: 33px; line-height: 1.18; margin: 6px 0 14px; color: var(--cobalt); }
+.goal { font-size: 18px; line-height: 1.5; margin: 0 0 26px; max-width: 34ch; }
+.words-h { font-weight: 700; font-size: 15px; margin: 0 0 12px; color: #4b5578; }
+.words { display: flex; flex-wrap: wrap; gap: 12px 12px; }
+.word { --c: var(--mist); border: 0; background: none; min-height: 50px; padding: 8px 16px; font-weight: 700; font-size: 19px; display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.word:nth-child(3n+2) { transform: rotate(-1.5deg); }
+.word:nth-child(3n) { transform: rotate(1.2deg); }
+.word i { font-style: normal; font-weight: 400; font-size: 15px; color: var(--leaf); display: none; }
+.word.is-open { --c: #cfe8d9; }
+.word.is-open i { display: block; }
+.next { --c: var(--cobalt); position: absolute; right: 44px; bottom: 30px; border: 0; background: none; color: #fff; padding: 12px 30px; min-height: 54px; font-family: "Shrikhand"; font-size: 22px; transform: rotate(-2deg); }
+.next:active { transform: rotate(-2deg) scale(.96); }
+
+/* task */
+.task-h { font-size: 34px; margin: 0; color: var(--cobalt); }
+.task-intro { font-size: 18px; margin: 4px 0 20px; }
+.qs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 46px; }
+.q-text { font-weight: 700; font-size: 19px; line-height: 1.3; margin: 0 0 10px; }
+.q-text span { font-family: "Shrikhand"; font-weight: 400; color: var(--leaf); margin-right: 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.opt { --c: var(--mist); border: 0; background: none; min-height: 46px; padding: 8px 16px; font-size: 18px; transition: transform .2s; }
+.opt.is-on { --c: var(--marigold); font-weight: 700; transform: rotate(-2deg) translateY(-3px); }
+.back { position: absolute; left: 44px; bottom: 34px; border: 0; background: none; font-weight: 700; font-size: 18px; color: var(--cobalt); min-height: 44px; }
+
+.mock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 2px; z-index: 50; display: flex; gap: 6px; font-size: 13px; }
+.mock button { border: 0; background: rgba(0,0,0,.45); color: #fff; border-radius: 99px; padding: 4px 12px; }
+.mock a { color: #fff; padding: 4px 8px; }
+@media (orientation: portrait) {
+  .warm, .qs { grid-template-columns: 1fr; }
+  .note { position: relative; left: auto; top: auto; margin-top: -40px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="tear1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="2"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="tear2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="tear3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="11"/><feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<div class="layer layer--sun"></div>
+<div class="layer layer--leaf"></div>
+
+<header class="top">
+  <button class="map torn t2" style="--c: var(--sheet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/></svg>Map</button>
+  <h1 class="title display">No phones week</h1>
+  <ol class="slots" id="slots"></ol>
+  <div class="open torn"><span><b>7</b>open</span></div>
+  <button class="pdf" aria-label="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>
+</header>
+
+<main class="sheet torn">
+  <section class="screen warm" data-screen="warm">
+    <figure class="pic torn t2"><img src="../assets/images/unit2/bg-tasks-classroom.jpg" alt="An empty classroom with school bags on the chairs"></figure>
+    <p class="note torn t3"><b>Hi, I'm Jonas!</b>I write for our school newspaper. Our school tried a week without phones. Was it a good idea? Read my article and decide.</p>
+    <div>
+      <h2 class="goal-h display">Today you find the facts – and the line that proves them.</h2>
+      <p class="goal">You read a newspaper article and show where the information is.</p>
+      <p class="words-h">Tap a word to hear it</p>
+      <div class="words" id="words"></div>
+    </div>
+    <button class="next torn t3">Next</button>
+  </section>
+
+  <section class="screen" data-screen="task" hidden>
+    <h2 class="task-h display">What happened at Hillside?</h2>
+    <p class="task-intro">Tap the right answer.</p>
+    <div class="qs" id="qs"></div>
+    <button class="back">Back</button>
+    <button class="next torn t3">Check</button>
+  </section>
+</main>
+
+<div class="mock"><button data-go="warm">Warm-up</button><button data-go="task">Test</button><a href="index.html">all directions</a></div>
+
+<script>
+const SLOTS = ["Warm-up", "Read", "Practise", "Test", "Write", "Done"];
+const WORDS = [["experiment","Experiment"],["to hand in","abgeben"],["mood","Stimmung"],["worried","besorgt"],["to reach sb.","jdn. erreichen"],["to repeat","wiederholen"]];
+const QS = [
+  ["Where were the phones during the day?", ["in the school office","in the bags","at home"]],
+  ["How did Jonas feel on the first day?", ["something was missing","very happy","ill"]],
+  ["What did Lena miss most?", ["her music","her friends","her games"]],
+  ["What did most students like in the end?", ["the quiet breaks","the long lessons","the new rules"]],
+];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+const tears = ["", " t2", " t3"];
+function slots(now) {
+  const ol = document.getElementById("slots"); ol.innerHTML = "";
+  SLOTS.forEach((s, i) => { const li = document.createElement("li"); li.textContent = s; li.className = "torn" + (i < now ? " is-done" : i === now ? " is-now" : ""); ol.append(li); });
+}
+WORDS.forEach(([en, de], k) => {
+  const b = document.createElement("button"); b.className = "word torn" + tears[k % 3];
+  b.innerHTML = `${en}<i>${de}</i>`;
+  b.onclick = () => { b.classList.toggle("is-open"); try { const u = new SpeechSynthesisUtterance(en); u.lang = "en-GB"; u.rate = .85; speechSynthesis.speak(u); } catch {} };
+  document.getElementById("words").append(b);
+});
+QS.forEach(([q, opts], i) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<p class="q-text"><span>${i + 1}</span>${q}</p><div class="opts"></div>`;
+  shuffle(opts).forEach((o, k) => {
+    const b = document.createElement("button"); b.className = "opt torn" + tears[(i + k) % 3]; b.textContent = o;
+    b.onclick = () => d.querySelectorAll(".opt").forEach(x => x.classList.toggle("is-on", x === b));
+    d.querySelector(".opts").append(b);
+  });
+  document.getElementById("qs").append(d);
+});
+function show(id) { document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.dataset.screen !== id); slots(id === "warm" ? 0 : 3); }
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+document.querySelector(".warm .next").onclick = () => show("task");
+document.querySelector("[data-screen=task] .back").onclick = () => show("warm");
+show(location.hash === "#task" ? "task" : "warm");
+</script>
+</body>
+</html>

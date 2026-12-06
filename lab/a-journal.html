@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction A · Field journal</title>
+<style>
+@font-face { font-family: "Young Serif"; src: url("fonts/young-serif-400.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-hyperlegible-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-hyperlegible-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../assets/fonts/caveat.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --cloth: #1f3d36;
+  --cloth-deep: #152c27;
+  --brass: #c79a3b;
+  --page: #f1f3ec;
+  --page-shade: #dfe3d8;
+  --ink: #22303f;
+  --crimson: #b3263e;
+  --pencil: #6f7c78;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Atkinson", system-ui, sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.45) 100%),
+    var(--grain),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+    var(--cloth);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- top strip: back + title + tools ---------- */
+.top {
+  position: absolute; inset: 0 0 auto 0; height: 64px;
+  display: flex; align-items: center; gap: 14px; padding: 0 28px;
+  color: #e8e3cf;
+}
+.back {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 8px 4px; font-size: 16px; color: #e8e3cf;
+}
+.back svg { width: 22px; height: 22px; }
+.title { margin: 0 auto 0 18px; font-family: "Young Serif", serif; font-weight: 400; font-size: 24px; letter-spacing: .01em; }
+.title small { font-family: "Atkinson"; font-size: 15px; color: #b9c2b4; margin-left: 10px; }
+.tool {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(199,154,59,.7);
+  background: rgba(0,0,0,.15); color: var(--brass); display: grid; place-items: center;
+}
+.tool svg { width: 22px; height: 22px; }
+.open {
+  font-family: "Caveat", cursive; font-size: 26px; color: #f1e6c2; line-height: 1; margin-right: 6px;
+}
+
+/* ---------- the notebook ---------- */
+.book {
+  position: absolute; left: 50%; top: 112px; bottom: 26px;
+  width: min(968px, calc(100vw - 40px)); transform: translateX(-50%);
+  background: var(--cloth-deep);
+  border-radius: 10px 10px 12px 12px;
+  padding: 9px 9px 11px;
+  box-shadow: 0 30px 50px -18px rgba(0,0,0,.7), 0 2px 0 rgba(255,255,255,.05) inset;
+}
+.spread {
+  position: relative; height: 100%;
+  display: grid; grid-template-columns: 1fr 1fr;
+  /* page block edges */
+  box-shadow: -3px 3px 0 -1px #d9ddd1, 3px 3px 0 -1px #d9ddd1, -5px 5px 0 -2px #cfd4c6, 5px 5px 0 -2px #cfd4c6;
+  border-radius: 4px;
+}
+.page {
+  position: relative; overflow: hidden;
+  background:
+    var(--grain),
+    radial-gradient(circle, rgba(34,48,63,.16) 1px, transparent 1.4px) 0 0 / 24px 24px,
+    var(--page);
+  padding: 34px 40px 30px 44px;
+}
+.page--l { border-radius: 4px 0 0 4px; }
+.page--r { border-radius: 0 4px 4px 0; padding-left: 40px; padding-right: 46px; }
+/* gutter: pages curve into the spine */
+.page--l::after, .page--r::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 60px; pointer-events: none;
+}
+.page--l::after { right: 0; background: linear-gradient(90deg, transparent, rgba(40,50,40,.08) 55%, rgba(40,50,40,.28)); }
+.page--r::after { left: 0; background: linear-gradient(270deg, transparent, rgba(40,50,40,.1) 55%, rgba(40,50,40,.3)); }
+
+/* index tabs = the six slots, sticking out of the top edge */
+.tabs {
+  position: absolute; left: 50%; top: 72px; width: min(968px, calc(100vw - 40px)); transform: translateX(-50%);
+  display: flex; justify-content: flex-end; gap: 4px; padding-right: 64px; height: 44px; align-items: flex-end;
+}
+.tab {
+  position: relative; height: 38px; min-width: 96px; padding: 0 16px 6px;
+  border: 0; border-radius: 9px 9px 0 0;
+  background: var(--page-shade);
+  font-weight: 700; font-size: 15px; color: #4c5a63;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: inset 0 -6px 8px -6px rgba(0,0,0,.25);
+}
+.tab:nth-child(odd) { background: #d6dccd; }
+.tab.is-done::before {
+  content: ""; width: 14px; height: 10px;
+  border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink);
+  transform: rotate(-48deg) translate(1px, -2px); border-radius: 1px; opacity: .75;
+}
+.tab.is-now {
+  height: 44px; background: var(--page); color: var(--ink); box-shadow: none; z-index: 2;
+}
+
+/* ribbon bookmark = level menu */
+.ribbon {
+  position: absolute; right: 44px; top: -10px; width: 26px; height: 96px; z-index: 5;
+  border: 0; padding: 0;
+  background: linear-gradient(90deg, #8f1c30, var(--crimson) 40%, #c9384f 60%, #9b1f34);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  filter: drop-shadow(1px 2px 1px rgba(0,0,0,.3));
+}
+/* elastic band on the cover edge */
+.band {
+  position: absolute; top: -9px; bottom: -11px; right: -5px; width: 13px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, #0f1311, #2a302c 45%, #111513);
+  box-shadow: -2px 0 4px rgba(0,0,0,.35);
+}
+
+/* dog-ear corner = Next */
+.turn {
+  position: absolute; right: 0; bottom: 0; width: 92px; height: 92px; border: 0; padding: 0; z-index: 3;
+  background: linear-gradient(315deg, transparent 50%, rgba(0,0,0,.18) 50%, #f7f8f2 54%, #d9ddd1 100%);
+  border-radius: 0 0 4px 0;
+}
+.turn span {
+  position: absolute; right: 10px; bottom: 10px; font-weight: 700; font-size: 15px; color: var(--crimson);
+}
+.turn--back {
+  right: auto; left: 0; transform: scaleX(-1);
+}
+.turn--back span { transform: scaleX(-1); right: 12px; }
+
+/* ---------- warm-up ---------- */
+.print {
+  position: relative; width: 78%; margin: 6px 0 0 4%;
+  background: #fbfbf7; padding: 10px 10px 34px;
+  transform: rotate(-2.2deg);
+  box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 12px 18px -10px rgba(30,40,30,.45);
+}
+.print img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 28%; filter: saturate(.85) contrast(1.05) sepia(.12); }
+.print figcaption { position: absolute; left: 14px; bottom: 6px; font-family: "Caveat"; font-size: 21px; color: var(--pencil); }
+.corner { position: absolute; width: 26px; height: 26px; background: #2b2f2c; }
+.corner--tl { left: -6px; top: -6px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.corner--br { right: -6px; bottom: -6px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+.hand {
+  font-family: "Caveat", cursive; font-size: 27px; line-height: 1.12; color: #23407a;
+  margin: 22px 0 0 2%; max-width: 92%; transform: rotate(-.8deg);
+}
+.hand b { font-weight: 400; font-size: 34px; display: block; margin-bottom: 2px; }
+
+.goal-h { font-family: "Young Serif", serif; font-weight: 400; font-size: 30px; line-height: 1.12; margin: 6px 0 12px; }
+.goal { font-size: 18px; line-height: 1.5; margin: 0 0 26px; max-width: 34ch; }
+.list-h { font-size: 16px; font-weight: 700; color: var(--pencil); margin: 0 0 6px; }
+.words { list-style: none; margin: 0; padding: 0; }
+.words li { border-bottom: 1px solid rgba(34,48,63,.14); }
+.word {
+  width: 100%; min-height: 44px; background: none; border: 0; padding: 6px 0;
+  display: flex; align-items: baseline; gap: 10px; text-align: left; font-size: 20px;
+}
+.word .en { font-weight: 700; }
+.word .lead { flex: 1; border-bottom: 2px dotted rgba(34,48,63,.25); transform: translateY(-5px); }
+.word .de { font-family: "Caveat"; font-size: 24px; color: var(--pencil); }
+.word .de::before { content: "tap"; font-family: "Atkinson"; font-size: 13px; letter-spacing: .02em; color: rgba(111,124,120,.7); }
+.word.is-open .de::before { content: none; }
+.word .de i { font-style: normal; display: none; }
+.word.is-open .de i { display: inline; }
+
+/* ---------- task ---------- */
+.task-h { font-family: "Young Serif", serif; font-weight: 400; font-size: 30px; margin: 0 0 6px; }
+.task-intro { font-size: 18px; margin: 0 0 18px; color: #3b4855; }
+.q { margin: 0 0 22px; position: relative; padding-left: 30px; }
+.q-no { position: absolute; left: 0; top: 0; font-family: "Young Serif"; font-size: 20px; color: var(--crimson); }
+.q-text { font-weight: 700; font-size: 19px; line-height: 1.35; margin: 0 0 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.opt {
+  position: relative; background: none; border: 0; min-height: 44px; padding: 4px 12px; font-size: 18px;
+}
+.opt svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.opt path { fill: none; stroke: #23407a; stroke-width: 2.6; stroke-linecap: round; transition: stroke-dashoffset .45s ease-out; }
+.stamp {
+  position: absolute; right: 70px; bottom: 58px; z-index: 2;
+  width: 118px; height: 118px; border-radius: 50%;
+  border: 3px solid var(--crimson); background: rgba(179,38,62,.04);
+  color: var(--crimson); font-family: "Young Serif"; font-size: 24px;
+  transform: rotate(-9deg);
+  box-shadow: 0 0 0 5px rgba(179,38,62,.0), inset 0 0 0 5px var(--page), inset 0 0 0 7px var(--crimson);
+}
+.stamp:active { transform: rotate(-9deg) scale(.94); }
+
+.screen { display: contents; }
+.screen[hidden] { display: none; }
+
+/* mockup-only switch */
+.mock {
+  position: fixed; left: 12px; bottom: 6px; z-index: 50; display: flex; gap: 6px;
+  font-size: 13px;
+}
+.mock button { border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); color: #fff; border-radius: 99px; padding: 4px 12px; }
+.mock a { color: #fff; opacity: .8; padding: 4px 8px; }
+
+@media (orientation: portrait) {
+  .spread { grid-template-columns: 1fr; }
+  .page--r { display: none; }
+  .book { top: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="back" aria-label="Back to the map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/></svg>
+    Map
+  </button>
+  <h1 class="title">No phones week <small>Reading</small></h1>
+  <span class="open">7 still open</span>
+  <button class="tool" aria-label="Save as PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+  </button>
+</header>
+
+<nav class="tabs" aria-label="Parts of this lesson" id="tabs"></nav>
+
+<main class="book">
+  <button class="ribbon" aria-label="Change level"></button>
+  <div class="band"></div>
+  <div class="spread">
+
+    <!-- WARM-UP -->
+    <section class="screen" data-screen="warm">
+      <div class="page page--l">
+        <figure class="print">
+          <img src="../assets/images/unit2/bg-tasks-classroom.jpg" alt="An empty classroom with school bags on the chairs">
+          <span class="corner corner--tl"></span><span class="corner corner--br"></span>
+          <figcaption>Hillside School, Monday 8:05</figcaption>
+        </figure>
+        <p class="hand"><b>Hi, I'm Jonas!</b>I write for our school newspaper. Our school tried a week without phones. Was it a good idea? Read my article and decide.</p>
+      </div>
+      <div class="page page--r">
+        <h2 class="goal-h">Today you find the facts – and the line that proves them.</h2>
+        <p class="goal">You read a newspaper article and show where the information is.</p>
+        <p class="list-h">Words you will meet</p>
+        <ul class="words" id="words"></ul>
+        <button class="turn"><span>Next</span></button>
+      </div>
+    </section>
+
+    <!-- TEST -->
+    <section class="screen" data-screen="task" hidden>
+      <div class="page page--l">
+        <h2 class="task-h">What happened at Hillside?</h2>
+        <p class="task-intro">Circle the right answer.</p>
+        <div id="q-left"></div>
+        <button class="turn turn--back"><span>Back</span></button>
+      </div>
+      <div class="page page--r">
+        <div id="q-right" style="margin-top:10px"></div>
+        <button class="stamp">Check</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="mock"><button data-go="warm">Warm-up</button><button data-go="task">Test</button><a href="index.html">all directions</a></div>
+
+<script>
+const SLOTS = ["Warm-up", "Read", "Practise", "Test", "Write", "Done"];
+const WORDS = [["experiment","Experiment"],["to hand in","abgeben"],["mood","Stimmung"],["worried","besorgt"],["to reach sb.","jdn. erreichen"],["to repeat","wiederholen"]];
+const QS = [
+  ["Where were the phones during the day?", ["in the school office","in the bags","at home"]],
+  ["How did Jonas feel on the first day?", ["something was missing","very happy","ill"]],
+  ["What did Lena miss most?", ["her music","her friends","her games"]],
+  ["What did most students like in the end?", ["the quiet breaks","the long lessons","the new rules"]],
+];
+/* a pen circle drawn around the chosen answer, a little different every time */
+function circle(btn) {
+  const w = btn.offsetWidth, h = btn.offsetHeight, j = () => (Math.random() - .5) * 6;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", w); svg.setAttribute("height", h);
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", `M${w*.1} ${h*.62+j()} C${w*.02} ${h*.12+j()} ${w*.55} ${j()} ${w*.8} ${h*.1+j()} S${w+4} ${h*.45} ${w*.92} ${h*.78+j()} ${w*.4} ${h+3} ${w*.15} ${h*.88+j()} ${-2} ${h*.5} ${w*.18} ${h*.2+j()}`);
+  svg.append(p); btn.append(svg);
+  const L = p.getTotalLength();
+  p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0));
+}
+
+function tabs(now) {
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = "";
+  SLOTS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === now ? " is-now" : "") + (i < now ? " is-done" : "");
+    b.append(s);
+    nav.append(b);
+  });
+}
+const ul = document.getElementById("words");
+for (const [en, de] of WORDS) {
+  const li = document.createElement("li");
+  li.innerHTML = `<button class="word"><span class="en">${en}</span><span class="lead"></span><span class="de"><i>${de}</i></span></button>`;
+  li.firstChild.onclick = e => {
+    e.currentTarget.classList.toggle("is-open");
+    try { const u = new SpeechSynthesisUtterance(en); u.lang = "en-GB"; u.rate = .85; speechSynthesis.speak(u); } catch {}
+  };
+  ul.append(li);
+}
+QS.forEach(([q, opts], i) => {
+  const box = document.getElementById(i < 2 ? "q-left" : "q-right");
+  const d = document.createElement("div");
+  d.className = "q";
+  d.innerHTML = `<span class="q-no">${i + 1}</span><p class="q-text">${q}</p><div class="opts"></div>`;
+  const shuffled = opts.map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  for (const o of shuffled) {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o;
+    b.onclick = () => {
+      d.querySelectorAll(".opt svg").forEach(x => x.remove());
+      d.querySelectorAll(".opt").forEach(x => x.classList.toggle("is-on", x === b));
+      circle(b);
+    };
+    d.querySelector(".opts").append(b);
+  }
+  box.append(d);
+});
+function show(id) {
+  document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.dataset.screen !== id);
+  tabs(id === "warm" ? 0 : 3);
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+document.querySelector(".turn").onclick = () => show("task");
+document.querySelector(".turn--back").onclick = () => show("warm");
+show(location.hash === "#task" ? "task" : "warm");
+</script>
+</body>
+</html>
