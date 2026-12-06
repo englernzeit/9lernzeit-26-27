@@ -553,6 +553,11 @@ unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
 - Every card: serif title, one or two sentences of instruction (G-Kurs:
   "Deutsch" on tap), the widget, and the **bottom bar**: Back (flat text) ·
   result + Check · Next. Check is always in the same place.
+- A task that asks for **the line** (`withLine`, or `showText: true` on
+  any task) gets a cream clay **Show the text** button in its head. The
+  article clipping opens beside the task (above it on portrait), headline
+  and numbered lines only, 480 px wide so every printed line stays one
+  line; the button sinks while the text is open ("Hide the text").
 
 **Clay rule.** Everything the student presses to do the task is soft clay
 that sinks in when pressed or chosen: answers, true/false, chips, cards to

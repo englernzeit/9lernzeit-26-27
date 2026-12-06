@@ -61,7 +61,8 @@
 .kit-mcard.is-selected,
 .kit-mcard.is-paired,
 .kit-order__item.is-set,
-.lpick__opt[aria-pressed="true"] {
+.lpick__opt[aria-pressed="true"],
+.clay[aria-expanded="true"] {
   transform: translateY(2px);
   box-shadow:
     0 3px 6px -3px var(--clay-drop),

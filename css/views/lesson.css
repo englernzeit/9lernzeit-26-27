@@ -525,6 +525,117 @@
   filter: url(#l-tear-clip) drop-shadow(0 4px 10px rgba(60, 45, 20, 0.22));
 }
 
+/* --- Show the text: the clipping opens beside a task that asks for lines --- */
+
+.lcard__head.has-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: center;
+}
+
+.lcard__head.has-tool > * {
+  grid-column: 1;
+}
+
+.lcard__head.has-tool > .lcard__textbtn {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.lcard__textbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* 480 px: the longest printed line (62 characters) still fits at 15 px,
+   and each question keeps to one line beside it */
+.lcard__main.is-text-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 28px;
+}
+
+.lcard__main.is-text-open > .lcard__head {
+  grid-column: 1 / -1;
+}
+
+.lcard__main.is-text-open > .lcard__body {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.lcard__pane {
+  grid-column: 2;
+  grid-row: 2;
+  margin-bottom: 8px;
+  animation: lpane-in 0.3s var(--ease);
+}
+
+.lcard__pane .kit-text {
+  padding: 20px 20px 24px 4px;
+}
+
+/* the paper's name is known by now: headline and lines only */
+.lcard__pane .kit-text__mast {
+  display: none;
+}
+
+.lcard__pane .kit-text__headline,
+.lcard__pane .kit-text__standfirst {
+  margin-left: 32px;
+}
+
+.lcard__pane .kit-text__headline {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.lcard__pane .kit-text__standfirst {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.lcard__pane .kit-text__line {
+  grid-template-columns: 32px minmax(0, 1fr);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+/* the questions in the narrow column: the sentence above its answers */
+.is-text-open .kit-tf__item {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.is-text-open .kit-tf__s {
+  flex-basis: 100%;
+}
+
+.is-text-open .kit-stamp {
+  width: 76px;
+}
+
+@keyframes lpane-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
 /* --- Done ---------------------------------------------------------- */
 
 .done {
@@ -743,6 +854,34 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
 
+  /* portrait: the button under the instruction, the clipping above the questions */
+  .lcard__head.has-tool {
+    display: block;
+  }
+
+  .lcard__textbtn {
+    margin-top: 12px;
+  }
+
+  .lcard__main.is-text-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .lcard__main.is-text-open > .lcard__body {
+    grid-row: 3;
+  }
+
+  .lcard__pane {
+    grid-column: 1;
+    margin-bottom: 16px;
+    animation-name: lpane-down;
+  }
+
+  .is-text-open .kit-stamp {
+    width: 84px;
+  }
+
   .done {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -779,10 +918,21 @@
   }
 }
 
+@keyframes lpane-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lcard,
   .lcard.is-current,
   .lstamp {
     transition: none;
+  }
+
+  .lcard__pane {
+    animation: none;
   }
 }

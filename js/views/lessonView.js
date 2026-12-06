@@ -33,6 +33,7 @@ const icon = (paths) => `<svg class="licon" viewBox="0 0 24 24" aria-hidden="tru
 const MAP = icon('<path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/>');
 const DOWNLOAD = icon('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>');
 const COURSE = icon('<path d="M7 4h10v16l-5-3.5L7 20z"/>');
+const PAPER = icon('<path d="M4 20h15a2 2 0 0 0 2-2V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v13a2 2 0 0 1-4 0v-7a1 1 0 0 1 1-1h3"/><path d="M11 8h6M11 12h6M11 16h4"/>');
 
 /** Paper edges and the postmark arc live in one hidden SVG per document. */
 function ensureDefs() {
@@ -181,11 +182,35 @@ function buildLesson(root, lesson, level) {
 
   function taskCard(slot, task, { counted = true, extra } = {}) {
     const node = el(`section.lcard.lcard--${slot}.lcard--${task.type}`, { "aria-label": task.title });
-    const main = el("div.lcard__main", {},
-      head(task, extra),
+    const h = head(task, extra);
+    const main = el("div.lcard__main", {}, h,
       el("div.lcard__body", {}, KIT[task.type](task, ctxFor(task))));
+    // Tasks that ask for "the line" can open the article next to them
+    if (task.withLine || task.showText) textToggle(main, h);
     if (counted && task.counted !== false) tasks.push({ id: task.id, slot, title: task.title });
     addCard(slot, node, main, "task", task);
+  }
+
+  /** "Show the text": the article clipping opens beside the task (below it on portrait). */
+  function textToggle(main, h) {
+    const label = el("span", { text: "Show the text" });
+    const btn = el("button.clay.lcard__textbtn", { type: "button", "aria-expanded": "false" });
+    btn.innerHTML = PAPER;
+    btn.append(label);
+    let pane = null;
+    btn.addEventListener("click", () => {
+      if (!pane) {
+        pane = el("div.lclip.lcard__pane", { role: "region", "aria-label": L.input.text.headline }, KIT.text(L.input));
+        main.append(pane);
+      }
+      const open = !main.classList.contains("is-text-open");
+      main.classList.toggle("is-text-open", open);
+      pane.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? "Hide the text" : "Show the text";
+    });
+    h.classList.add("has-tool");
+    h.append(btn);
   }
 
   // Warm-up: the story scene with Jonas's note, today's goal, the key words
